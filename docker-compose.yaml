@@ -1,0 +1,85 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: sports_db
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-sports_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sports_password}
+      POSTGRES_DB: ${POSTGRES_DB:-sports_events}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-db.sql:/docker-entrypoint-initdb.d/01-init.sql
+    networks:
+      - sports_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-sports_user}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+
+  backend:
+    image: localhost:5000/sports-backend:latest
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: sports_backend
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-sports_user}:${POSTGRES_PASSWORD:-sports_password}@db:5432/${POSTGRES_DB:-sports_events}
+      SECRET_KEY: ${SECRET_KEY:-your-secret-key}
+      FLASK_ENV: production
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - sports_network
+    deploy:
+      replicas: 2
+      restart_policy:
+        condition: on-failure
+    volumes:
+      - ./templates:/app/templates
+
+  frontend:
+    image: localhost:5000/sports-frontend:latest
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    container_name: sports_frontend
+    networks:
+      - sports_network
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+
+  proxy:
+    image: localhost:5000/sports-proxy:latest
+    build:
+      context: .
+      dockerfile: Dockerfile.proxy
+    container_name: sports_proxy
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+      - frontend
+    networks:
+      - sports_network
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+
+networks:
+  sports_network:
+    driver: overlay
+
+volumes:
+  postgres_data:
+    driver: local

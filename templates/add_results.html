@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Добавление результатов - {{ event.name }}</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f5f5f5; color: #333; }
+        header { background-color: #2c3e50; color: white; padding: 1rem 0; }
+        nav { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 0 20px; }
+        .logo { font-size: 1.5rem; font-weight: bold; }
+        nav ul { list-style: none; display: flex; gap: 2rem; }
+        nav a { color: white; text-decoration: none; }
+        .container { max-width: 900px; margin: 0 auto; padding: 20px; }
+        h1 { color: #2c3e50; margin-bottom: 0.5rem; }
+        .subtitle { color: #666; margin-bottom: 2rem; }
+        .form-section { background: white; padding: 2rem; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .participant-row { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid #eee; align-items: center; }
+        .participant-row:last-child { border-bottom: none; }
+        .participant-name { font-weight: 500; }
+        .participant-row input { padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px; }
+        .btn { display: inline-block; background-color: #27ae60; color: white; padding: 1rem 2rem; border-radius: 4px; text-decoration: none; border: none; cursor: pointer; font-size: 1rem; margin-top: 1.5rem; }
+        footer { background-color: #2c3e50; color: white; text-align: center; padding: 2rem; margin-top: 3rem; }
+    </style>
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo">🏆 SportEvents Admin</div>
+            <ul>
+                <li><a href="/admin">Панель</a></li>
+            </ul>
+        </nav>
+    </header>
+    
+    <main class="container">
+        <h1>Добавление результатов</h1>
+        <p class="subtitle">{{ event.name }} — {{ event.date.strftime('%d.%m.%Y') }}</p>
+        
+        {% if participants %}
+        <form method="POST" class="form-section">
+            <div class="participant-row" style="font-weight: bold; background: #f9f9f9;">
+                <div>Участник</div>
+                <div>Место</div>
+                <div>Время</div>
+                <div>Баллы</div>
+            </div>
+            
+            {% for p in participants %}
+            <div class="participant-row">
+                <div class="participant-name">{{ p.first_name }} {{ p.last_name }}</div>
+                <input type="number" name="place_{{ p.id }}" placeholder="1" min="1">
+                <input type="text" name="time_{{ p.id }}" placeholder="00:00:00">
+                <input type="number" name="score_{{ p.id }}" placeholder="0" step="0.1">
+            </div>
+            {% endfor %}
+            
+            <button type="submit" class="btn">Сохранить результаты</button>
+        </form>
+        {% else %}
+        <div class="form-section">
+            <p>Нет зарегистрированных участников для добавления результатов.</p>
+        </div>
+        {% endif %}
+    </main>
+    
+    <footer>
+        <p>&copy; 2025 SportEvents Management System</p>
+    </footer>
+</body>
+</html>

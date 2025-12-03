@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Результаты - {{ event.name }}</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f5f5f5; color: #333; }
+        header { background-color: #2c3e50; color: white; padding: 1rem 0; }
+        nav { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 0 20px; }
+        .logo { font-size: 1.5rem; font-weight: bold; }
+        nav ul { list-style: none; display: flex; gap: 2rem; }
+        nav a { color: white; text-decoration: none; }
+        .container { max-width: 1000px; margin: 0 auto; padding: 20px; }
+        h1 { color: #2c3e50; margin-bottom: 0.5rem; }
+        .subtitle { color: #666; margin-bottom: 2rem; }
+        .results-table { width: 100%; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .results-table th, .results-table td { padding: 1rem; text-align: left; border-bottom: 1px solid #eee; }
+        .results-table th { background: #2c3e50; color: white; }
+        .results-table tr:last-child td { border-bottom: none; }
+        .results-table tr:hover { background: #f9f9f9; }
+        .place-1 { color: #f1c40f; font-weight: bold; }
+        .place-2 { color: #95a5a6; font-weight: bold; }
+        .place-3 { color: #cd6133; font-weight: bold; }
+        .btn { display: inline-block; background-color: #3498db; color: white; padding: 0.75rem 1.5rem; border-radius: 4px; text-decoration: none; margin-top: 2rem; }
+        footer { background-color: #2c3e50; color: white; text-align: center; padding: 2rem; margin-top: 3rem; }
+    </style>
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo">🏆 SportEvents</div>
+            <ul>
+                <li><a href="/">Главная</a></li>
+                <li><a href="/events">События</a></li>
+            </ul>
+        </nav>
+    </header>
+    
+    <main class="container">
+        <h1>Результаты: {{ event.name }}</h1>
+        <p class="subtitle">{{ event.sport_type }} — {{ event.date.strftime('%d.%m.%Y') }}</p>
+        
+        {% if results %}
+        <table class="results-table">
+            <thead>
+                <tr>
+                    <th>Место</th>
+                    <th>Участник</th>
+                    <th>Время</th>
+                    <th>Баллы</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for result in results %}
+                <tr>
+                    <td class="{% if result.place == 1 %}place-1{% elif result.place == 2 %}place-2{% elif result.place == 3 %}place-3{% endif %}">
+                        {% if result.place == 1 %}🥇{% elif result.place == 2 %}🥈{% elif result.place == 3 %}🥉{% else %}{{ result.place }}{% endif %}
+                    </td>
+                    <td>{{ result.participant.first_name }} {{ result.participant.last_name }}</td>
+                    <td>{{ result.time_result or '—' }}</td>
+                    <td>{{ result.score or '—' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p style="background: white; padding: 2rem; border-radius: 8px; text-align: center; color: #666;">
+            Результаты еще не опубликованы
+        </p>
+        {% endif %}
+        
+        <a href="/event/{{ event.id }}" class="btn">← Назад к событию</a>
+    </main>
+    
+    <footer>
+        <p>&copy; 2025 SportEvents Management System</p>
+    </footer>
+</body>
+</html>

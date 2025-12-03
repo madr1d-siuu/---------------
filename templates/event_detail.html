@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ event.name }} - SportEvents</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f5f5f5; color: #333; }
+        header { background-color: #2c3e50; color: white; padding: 1rem 0; }
+        nav { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 0 20px; }
+        .logo { font-size: 1.5rem; font-weight: bold; }
+        nav ul { list-style: none; display: flex; gap: 2rem; }
+        nav a { color: white; text-decoration: none; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .event-header { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 3rem 2rem; border-radius: 8px; margin-bottom: 2rem; }
+        .event-header h1 { font-size: 2rem; margin-bottom: 1rem; }
+        .event-info { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+        .info-item { background: rgba(255,255,255,0.1); padding: 1rem; border-radius: 4px; }
+        .info-label { font-size: 0.85rem; opacity: 0.8; }
+        .info-value { font-size: 1.1rem; font-weight: bold; margin-top: 0.25rem; }
+        .section { background: white; padding: 2rem; border-radius: 8px; margin-bottom: 2rem; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        .section h2 { color: #2c3e50; margin-bottom: 1.5rem; }
+        .btn { display: inline-block; background-color: #3498db; color: white; padding: 0.75rem 1.5rem; border-radius: 4px; text-decoration: none; margin-right: 1rem; }
+        .btn-primary { background-color: #27ae60; }
+        .participants-list { list-style: none; }
+        .participants-list li { padding: 1rem; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; }
+        .participants-list li:last-child { border-bottom: none; }
+        .badge { background: #3498db; color: white; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.8rem; }
+        footer { background-color: #2c3e50; color: white; text-align: center; padding: 2rem; margin-top: 3rem; }
+    </style>
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo">🏆 SportEvents</div>
+            <ul>
+                <li><a href="/">Главная</a></li>
+                <li><a href="/events">События</a></li>
+                <li><a href="/admin">Администратор</a></li>
+            </ul>
+        </nav>
+    </header>
+    
+    <main class="container">
+        <section class="event-header">
+            <h1>{{ event.name }}</h1>
+            <span class="badge">{{ event.sport_type }}</span>
+            <div class="event-info">
+                <div class="info-item">
+                    <div class="info-label">Дата и время</div>
+                    <div class="info-value">📅 {{ event.date.strftime('%d.%m.%Y %H:%M') }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Место проведения</div>
+                    <div class="info-value">📍 {{ event.location }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Свободных мест</div>
+                    <div class="info-value">👥 {{ availability }} из {{ event.max_participants }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Статус</div>
+                    <div class="info-value">{{ event.status }}</div>
+                </div>
+            </div>
+        </section>
+        
+        <section class="section">
+            <h2>Описание</h2>
+            <p>{{ event.description or 'Описание не указано' }}</p>
+            <br>
+            <a href="/register/{{ event.id }}" class="btn btn-primary">Зарегистрироваться</a>
+            <a href="/results/{{ event.id }}" class="btn">Результаты</a>
+        </section>
+        
+        <section class="section">
+            <h2>Зарегистрированные участники ({{ participants|length }})</h2>
+            {% if participants %}
+            <ul class="participants-list">
+                {% for p in participants %}
+                <li>
+                    <span>{{ p.first_name }} {{ p.last_name }}</span>
+                    <span class="badge">{{ p.category or 'Не указана' }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p>Пока нет зарегистрированных участников</p>
+            {% endif %}
+        </section>
+    </main>
+    
+    <footer>
+        <p>&copy; 2025 SportEvents Management System</p>
+    </footer>
+</body>
+</html>
